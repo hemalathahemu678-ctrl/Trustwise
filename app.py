@@ -75,7 +75,7 @@ st.write(
 hazard_questions = {
     "H1": (
         "How frequently have you encountered a friend, relative, "
-        "colleague or romantic partner giving contradictory "
+        "colleague or affectionate partner giving contradictory "
         "explanations, concealing important information or "
         "manipulating you emotionally?"
     ),
@@ -138,7 +138,7 @@ exposure_questions = {
     "E2": (
         "How frequently do you communicate with unfamiliar people "
         "through social media, messaging applications, online "
-        "communities or personal and romantic interactions?"
+        "communities or personal and affectionate interactions?"
     ),
 
     "E3": (
