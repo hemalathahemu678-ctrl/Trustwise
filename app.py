@@ -346,8 +346,11 @@ if st.button("Calculate My TrustWise Assessment", type="primary"):
     VI = (0.5 * SI) + (0.5 * (1 - ACI))
 
     # Experimental TrustWise Deception Index
-    TDI = HI * EI * VI
+   risk_product = HI * EI * SI * (1 - ACI)
 
+RISK = float(np.cbrt(risk_product))
+
+RISK_PERCENT = RISK * 100
     # ==================================================
     # 9. DISPLAY COMPONENT SCORES
     # ==================================================
