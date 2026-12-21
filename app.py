@@ -3,9 +3,9 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 
-# ==================================================
+# ============================================================
 # 1. PAGE CONFIGURATION
-# ==================================================
+# ============================================================
 
 st.set_page_config(
     page_title="TrustWise | Everyday Risk Lab",
@@ -30,9 +30,9 @@ st.info(
 
 st.divider()
 
-# ==================================================
-# 2. SCORING OPTIONS
-# ==================================================
+# ============================================================
+# 2. RESPONSE SCORING
+# ============================================================
 
 frequency_options = {
     "Never": 0.00,
@@ -59,9 +59,9 @@ adaptive_options = {
     "Completely": 1.00
 }
 
-# ==================================================
+# ============================================================
 # 3. HAZARD ASSESSMENT
-# ==================================================
+# ============================================================
 
 st.header("Section 1: Hazard")
 
@@ -73,7 +73,6 @@ st.write(
 )
 
 hazard_questions = {
-
     "H1": (
         "How frequently have you encountered a friend, relative, "
         "colleague or romantic partner giving contradictory "
@@ -109,16 +108,15 @@ hazard_questions = {
 hazard_answers = {}
 
 for code, question in hazard_questions.items():
-
     hazard_answers[code] = st.radio(
         question,
         list(frequency_options.keys()),
         key=code
     )
 
-# ==================================================
+# ============================================================
 # 4. EXPOSURE ASSESSMENT
-# ==================================================
+# ============================================================
 
 st.divider()
 
@@ -127,11 +125,10 @@ st.header("Section 2: Exposure")
 st.write(
     "Thinking about the last 12 months, how frequently "
     "have you participated in the following activities "
-    "or interactions? Consider online and offline situations."
+    "or interactions? Consider both online and offline situations."
 )
 
 exposure_questions = {
-
     "E1": (
         "How frequently do you interact with friends, relatives, "
         "colleagues, acquaintances or other people in situations "
@@ -171,16 +168,15 @@ exposure_questions = {
 exposure_answers = {}
 
 for code, question in exposure_questions.items():
-
     exposure_answers[code] = st.radio(
         question,
         list(frequency_options.keys()),
         key=code
     )
 
-# ==================================================
+# ============================================================
 # 5. SENSITIVITY ASSESSMENT
-# ==================================================
+# ============================================================
 
 st.divider()
 
@@ -192,7 +188,6 @@ st.write(
 )
 
 sensitivity_questions = {
-
     "S1": (
         "I find it difficult to question someone I am emotionally "
         "close to, even when their behaviour seems inconsistent."
@@ -228,16 +223,15 @@ sensitivity_questions = {
 sensitivity_answers = {}
 
 for code, question in sensitivity_questions.items():
-
     sensitivity_answers[code] = st.radio(
         question,
         list(sensitivity_options.keys()),
         key=code
     )
 
-# ==================================================
+# ============================================================
 # 6. ADAPTIVE CAPACITY ASSESSMENT
-# ==================================================
+# ============================================================
 
 st.divider()
 
@@ -250,11 +244,10 @@ st.write(
 )
 
 adaptive_questions = {
-
     "AC1": (
         "I am aware of common forms of deception, manipulation "
         "and fraud that occur in everyday relationships, employment, "
-        "financial transactions and commercial activities."
+        "education, financial transactions and commercial activities."
     ),
 
     "AC2": (
@@ -292,106 +285,132 @@ adaptive_questions = {
 adaptive_answers = {}
 
 for code, question in adaptive_questions.items():
-
     adaptive_answers[code] = st.radio(
         question,
         list(adaptive_options.keys()),
         key=code
     )
 
-
-# ==================================================
-# 8. CALCULATE INDICES
-# ==================================================
+# ============================================================
+# 7. CALCULATE OVERALL RISK
+# ============================================================
 
 st.divider()
 
-st.header("Your Assessment")
+st.header("Your Assessment Results")
 
-if st.button("Calculate My TrustWise Assessment", type="primary"):
+if st.button("Calculate My TrustWise Risk Score", type="primary"):
 
-    # Hazard Index
+    # --------------------------------------------------------
+    # HAZARD INDEX
+    # --------------------------------------------------------
+
     hazard_values = [
         frequency_options[answer]
         for answer in hazard_answers.values()
     ]
 
-    HI = np.mean(hazard_values)
+    HI = float(np.mean(hazard_values))
 
-    # Exposure Index
+    # --------------------------------------------------------
+    # EXPOSURE INDEX
+    # --------------------------------------------------------
+
     exposure_values = [
         frequency_options[answer]
         for answer in exposure_answers.values()
     ]
 
-    EI = np.mean(exposure_values)
+    EI = float(np.mean(exposure_values))
 
-    # Sensitivity Index
+    # --------------------------------------------------------
+    # SENSITIVITY INDEX
+    # --------------------------------------------------------
+
     sensitivity_values = [
         sensitivity_options[answer]
         for answer in sensitivity_answers.values()
     ]
 
-    SI = np.mean(sensitivity_values)
+    SI = float(np.mean(sensitivity_values))
 
-    # Adaptive Capacity Index
+    # --------------------------------------------------------
+    # ADAPTIVE CAPACITY INDEX
+    # --------------------------------------------------------
+
     adaptive_values = [
         adaptive_options[answer]
         for answer in adaptive_answers.values()
     ]
 
-    ACI = np.mean(adaptive_values)
+    ACI = float(np.mean(adaptive_values))
 
-    # Vulnerability Index
-    VI = (0.5 * SI) + (0.5 * (1 - ACI))
+    # --------------------------------------------------------
+    # OVERALL RISK INDEX: CUBE ROOT MODEL
+    # --------------------------------------------------------
 
-    # Experimental TrustWise Deception Index
     risk_product = HI * EI * SI * (1 - ACI)
 
     RISK = float(np.cbrt(risk_product))
 
     RISK_PERCENT = RISK * 100
-    # ==================================================
-    # 9. DISPLAY COMPONENT SCORES
-    # ==================================================
 
-    st.subheader("Component Scores")
+    # ========================================================
+    # 8. DISPLAY FOUR COMPONENT SCORES
+    # ========================================================
+
+    st.subheader("HEV Component Scores")
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Hazard", f"{HI:.2f}")
-    col2.metric("Exposure", f"{EI:.2f}")
-    col3.metric("Sensitivity", f"{SI:.2f}")
+    col1.metric("Hazard Index", f"{HI:.2f}")
+    col2.metric("Exposure Index", f"{EI:.2f}")
+    col3.metric("Sensitivity Index", f"{SI:.2f}")
     col4.metric("Adaptive Capacity", f"{ACI:.2f}")
+
+    # ========================================================
+    # 9. DISPLAY OVERALL RISK SCORE
+    # ========================================================
 
     st.divider()
 
-    # ==================================================
-    # 10. VULNERABILITY RESULTS
-    # ==================================================
+    st.subheader("Overall TrustWise Risk Index")
 
-    st.subheader("Experimental Vulnerability Results")
+    st.metric(
+        label="Overall Deception Risk Index",
+        value=f"{RISK_PERCENT:.1f}/100"
+    )
 
-    result_col1, result_col2 = st.columns(2)
-
-    result_col1.metric("Vulnerability Index", f"{VI:.2f}")
-
-    result_col2.metric("TrustWise Deception Index", f"{TDI:.3f}")
+    st.progress(RISK)
 
     st.write(
-        "The Vulnerability Index combines behavioural "
-        "susceptibility and limited adaptive capacity."
+        "The overall index combines Hazard, Exposure, Sensitivity "
+        "and the inverse of Adaptive Capacity through a "
+        "multiplicative cube-root model."
+    )
+
+    # ========================================================
+    # 10. DISPLAY FORMULA
+    # ========================================================
+
+    st.subheader("Risk Calculation")
+
+    st.latex(
+        r"R = \sqrt[3]{H \times E \times S \times (1-AC)}"
     )
 
     st.write(
-        "The TrustWise Deception Index combines the reported "
-        "deceptive encounters, interaction opportunities and "
-        "vulnerability component."
+        f"H = {HI:.2f} | "
+        f"E = {EI:.2f} | "
+        f"S = {SI:.2f} | "
+        f"AC = {ACI:.2f}"
     )
 
-    # ==================================================
-    # 11. COMPONENT CHART
-    # ==================================================
+    # ========================================================
+    # 11. COMPONENT SCORE CHART
+    # ========================================================
+
+    st.divider()
 
     st.subheader("Component Score Overview")
 
@@ -414,36 +433,48 @@ if st.button("Calculate My TrustWise Assessment", type="primary"):
         component_results.set_index("Component")
     )
 
-    # ==================================================
+    # ========================================================
     # 12. INDICATOR-LEVEL RESULTS
-    # ==================================================
+    # ========================================================
 
     st.subheader("Individual Indicator Scores")
 
     indicator_results = []
 
-    for code, value in zip(hazard_questions.keys(), hazard_values):
+    for code, value in zip(
+        hazard_questions.keys(),
+        hazard_values
+    ):
         indicator_results.append({
             "Component": "Hazard",
             "Indicator": code,
             "Score": value
         })
 
-    for code, value in zip(exposure_questions.keys(), exposure_values):
+    for code, value in zip(
+        exposure_questions.keys(),
+        exposure_values
+    ):
         indicator_results.append({
             "Component": "Exposure",
             "Indicator": code,
             "Score": value
         })
 
-    for code, value in zip(sensitivity_questions.keys(), sensitivity_values):
+    for code, value in zip(
+        sensitivity_questions.keys(),
+        sensitivity_values
+    ):
         indicator_results.append({
             "Component": "Sensitivity",
             "Indicator": code,
             "Score": value
         })
 
-    for code, value in zip(adaptive_questions.keys(), adaptive_values):
+    for code, value in zip(
+        adaptive_questions.keys(),
+        adaptive_values
+    ):
         indicator_results.append({
             "Component": "Adaptive Capacity",
             "Indicator": code,
@@ -458,44 +489,53 @@ if st.button("Calculate My TrustWise Assessment", type="primary"):
         hide_index=True
     )
 
-    # ==================================================
-    # 13. INTERPRETATION
-    # ==================================================
+    # ========================================================
+    # 13. RESULTS INTERPRETATION
+    # ========================================================
+
+    st.divider()
 
     st.subheader("Understanding Your Results")
 
     st.write(
-        "**Hazard:** Higher scores indicate more frequent "
-        "reported encounters with deceptive or manipulative attempts."
+        "**Hazard:** Frequency of reported encounters with "
+        "deceptive or manipulative attempts."
     )
 
     st.write(
-        "**Exposure:** Higher scores indicate more frequent "
-        "participation in interactions and activities where deception "
-        "could potentially occur."
+        "**Exposure:** Frequency of interactions and activities "
+        "where deception could potentially occur."
     )
 
     st.write(
-        "**Sensitivity:** Higher scores indicate stronger "
-        "self-reported behavioural susceptibility tendencies."
+        "**Sensitivity:** Behavioural tendencies associated "
+        "with susceptibility to deception."
     )
 
     st.write(
-        "**Adaptive Capacity:** Higher scores indicate greater "
-        "reported knowledge, resources and access to support systems."
+        "**Adaptive Capacity:** Knowledge, resources and support "
+        "systems available to manage deceptive situations."
+    )
+
+    st.write(
+        "**Overall Risk:** An experimental composite of the four "
+        "HEV components using a cube-root multiplicative model."
+    )
+
+    st.success(
+        "Your TrustWise assessment has been calculated successfully."
     )
 
     st.caption(
-        "The indices and weighting are experimental and have not "
-        "been empirically validated. They should not be interpreted "
-        "as probabilities of being deceived or as individual diagnoses."
+        "This experimental score is not a probability of being "
+        "deceived. The questionnaire, weights and formula have "
+        "not been empirically validated. No risk categories "
+        "have been established."
     )
 
-    st.success("Your assessment has been calculated successfully.")
-
-# ==================================================
+# ============================================================
 # 14. FOOTER
-# ==================================================
+# ============================================================
 
 st.divider()
 
@@ -504,6 +544,5 @@ st.caption(
 )
 
 st.caption(
-    "Your responses are processed within this application session. "
     "This version does not include a database or response-storage system."
 )
